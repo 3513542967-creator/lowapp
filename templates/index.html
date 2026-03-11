@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Portfolio Return Calculator - FTSE KLCI Top 30</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --bg-dark: #0f172a;
+        --bg-card: rgba(15, 23, 42, 0.96);
+        --border-subtle: rgba(148, 163, 184, 0.15);
+        --border-accent: rgba(34, 197, 94, 0.5);
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent-green: #22c55e;
+        --accent-blue: #3b82f6;
+        --mono-font: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+        --body-font: "Inter", system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        font-family: var(--body-font);
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 40px 20px;
+      }
+      .container {
+        max-width: 900px;
+        width: 100%;
+      }
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      .header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 0 12px;
+        background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .header .subtitle {
+        font-size: 16px;
+        color: var(--text-secondary);
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+      .card {
+        background: var(--bg-card);
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--border-subtle);
+        margin-bottom: 24px;
+      }
+      .card-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .card-title .icon {
+        width: 24px;
+        height: 24px;
+        background: linear-gradient(135deg, var(--accent-green), #16a34a);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .link {
+        color: var(--accent-blue);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: opacity 0.2s;
+      }
+      .link:hover { opacity: 0.8; }
+      label {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-primary);
+        display: block;
+        margin-bottom: 8px;
+      }
+      .file-input {
+        border: 2px dashed rgba(148, 163, 184, 0.4);
+        border-radius: 12px;
+        padding: 20px;
+        background: rgba(15, 23, 42, 0.6);
+        margin-bottom: 20px;
+        transition: border-color 0.2s, background 0.2s;
+      }
+      .file-input:hover {
+        border-color: var(--accent-green);
+        background: rgba(15, 23, 42, 0.8);
+      }
+      .file-input span {
+        font-size: 13px;
+        color: var(--text-secondary);
+        display: block;
+        margin-top: 8px;
+      }
+      input[type="file"] {
+        font-size: 14px;
+        color: var(--text-primary);
+        width: 100%;
+      }
+      .weight-display {
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        font-family: var(--mono-font);
+        font-size: 14px;
+        color: #86efac;
+      }
+      button {
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        padding: 14px 24px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--accent-green), #16a34a);
+        color: #fff;
+        box-shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.4);
+        transition: transform 0.15s, box-shadow 0.15s;
+      }
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px -5px rgba(34, 197, 94, 0.5);
+      }
+      button:active { transform: translateY(0); }
+      .messages { margin-top: 16px; }
+      .msg {
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      .result-box {
+        background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), transparent);
+        border: 1px solid var(--border-accent);
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+      .result-box .label {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #86efac;
+        margin-bottom: 8px;
+      }
+      .result-box .value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #fff;
+        font-family: var(--mono-font);
+      }
+      .result-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 20px;
+      }
+      @media (max-width: 700px) {
+        .result-grid { grid-template-columns: 1fr; }
+      }
+      .metric-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .metric-card .k {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+      .metric-card .v {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-family: var(--mono-font);
+      }
+      .section {
+        margin-top: 28px;
+      }
+      .section-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-title::before {
+        content: "";
+        width: 4px;
+        height: 18px;
+        background: var(--accent-green);
+        border-radius: 2px;
+      }
+      .formula-box {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 18px;
+        font-family: var(--mono-font);
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--text-secondary);
+        overflow-x: auto;
+      }
+      .formula-box .step {
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .formula-box .step:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+      .formula-box .var { color: #fbbf24; }
+      .formula-box .num { color: #38bdf8; }
+      .formula-box .res { color: #86efac; font-weight: 600; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 12px;
+      }
+      th {
+        text-align: left;
+        padding: 12px;
+        background: rgba(30, 41, 59, 0.8);
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+      }
+      th:first-child { border-radius: 8px 0 0 8px; }
+      th:last-child { border-radius: 0 8px 8px 0; }
+      td {
+        padding: 12px;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-family: var(--mono-font);
+      }
+      td:first-child { color: var(--text-secondary); }
+      .mono { font-family: var(--mono-font); }
+      .hint {
+        margin-top: 24px;
+        padding: 16px;
+        background: rgba(59, 130, 246, 0.08);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-radius: 10px;
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+      .hint strong { color: var(--text-primary); }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Portfolio Return Calculator</h1>
+        <p class="subtitle">
+          Choose two FTSE KLCI Top 30 stocks, upload their historical price data (CSV), 
+          and compute expected return, variance, standard deviation, and a 50%–50% portfolio.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div class="card-title">
+            <span class="icon">📁</span>
+            Upload Stock Data
+          </div>
+          <a class="link" href="/logout">Logout</a>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+          <label for="files">Select exactly 2 CSV files (one for each stock)</label>
+          <div class="file-input">
+            <input type="file" id="files" name="files" accept=".csv" multiple required>
+            <span>Format: columns <strong>Date, Adj Close</strong>. At least 2 rows. Dates must be sorted oldest → newest.</span>
+          </div>
+
+          <div class="weight-display">
+            📊 Portfolio Weights: <strong>50% – 50%</strong> (equal weights, fixed for this assignment)
+          </div>
+
+          <button type="submit">Compute Portfolio</button>
+        </form>
+
+        <div class="messages">
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              {% for message in messages %}
+                <div class="msg">{{ message }}</div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+
+      {% if result is not none %}
+        <!-- Portfolio Summary -->
+        <div class="card">
+          <div class="card-title">
+            <span class="icon">📈</span>
+            Portfolio Results (50%–50% Equal Weights)
+          </div>
+
+          <div class="result-box">
+            <div class="label">Expected Portfolio Return</div>
+            <div class="value">{{ "%.6f"|format(result.portfolio_expected_return) }}</div>
+          </div>
+
+          <div class="result-grid">
+            <div class="metric-card">
+              <div class="k">Portfolio Variance</div>
+              <div class="v">{{ "%.10f"|format(result.portfolio_variance) }}</div>
+            </div>
+            <div class="metric-card">
+              <div class="k">Portfolio Std Dev (Risk)</div>
+              <div class="v">{{ "%.10f"|format(result.portfolio_standard_deviation) }}</div>
+            </div>
+            <div class="metric-card">
+              <div class="k">Correlation (ρ₁₂)</div>
+              <div class="v">{{ "%.6f"|format(result.corr_01) }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step-by-step Formulas -->
+        <div class="card">
+          <div class="section-title">Calculation Steps (Formula + Substitutions)</div>
+          <div class="formula-box">
+            <div class="step">
+              <strong>Step 1:</strong> Compute monthly returns for each stock<br>
+              <span class="var">r(t) = (P(t) - P(t-1)) / P(t-1)</span> for each period t
+            </div>
+            <div class="step">
+              <strong>Step 2:</strong> Expected return for each stock<br>
+              <span class="var">E(r) = Σ r(t) / m</span> where <span class="num">m = number of returns</span>
+            </div>
+            <div class="step">
+              <strong>Step 3:</strong> Sample variance & std dev for each stock<br>
+              <span class="var">σ² = Σ (r(t) - E(r))² / (m - 1)</span>, &nbsp;
+              <span class="var">σ = √σ²</span>
+            </div>
+            <div class="step">
+              <strong>Step 4:</strong> Correlation between two stocks (overlapping dates)<br>
+              <span class="var">ρ₁₂ = Cov(r₁, r₂) / (σ₁ · σ₂)</span><br>
+              Overlapping periods used: <span class="num">{{ result.common_dates_count }}</span>
+            </div>
+            <div class="step">
+              <strong>Step 5:</strong> Portfolio expected return (50%–50%)<br>
+              <span class="var">E(rₚ) = w₁·E(r₁) + w₂·E(r₂)</span> = 
+              <span class="num">0.5 × {{ "%.6f"|format(result.assets[0].expected_return) }}</span> + 
+              <span class="num">0.5 × {{ "%.6f"|format(result.assets[1].expected_return) }}</span> = 
+              <span class="res">{{ "%.6f"|format(result.portfolio_expected_return) }}</span>
+            </div>
+            <div class="step">
+              <strong>Step 6:</strong> Portfolio variance & risk<br>
+              <span class="var">σₚ² = w₁²σ₁² + w₂²σ₂² + 2·w₁·w₂·ρ₁₂·σ₁·σ₂</span><br>
+              = <span class="num">{{ "%.10f"|format(result.portfolio_variance) }}</span><br>
+              <span class="var">σₚ = √σₚ²</span> = <span class="res">{{ "%.6f"|format(result.portfolio_standard_deviation) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Individual Stock Details -->
+        {% for a in result.assets %}
+          <div class="card">
+            <div class="card-title">
+              <span class="icon">📄</span>
+              Stock {{ loop.index }}: {{ a.symbol }}
+            </div>
+
+            <div class="result-grid">
+              <div class="metric-card">
+                <div class="k">Expected Return</div>
+                <div class="v">{{ "%.6f"|format(a.expected_return) }}</div>
+              </div>
+              <div class="metric-card">
+                <div class="k">Variance (sample)</div>
+                <div class="v">{{ "%.10f"|format(a.variance) }}</div>
+              </div>
+              <div class="metric-card">
+                <div class="k">Std Deviation</div>
+                <div class="v">{{ "%.6f"|format(a.standard_deviation) }}</div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title">Monthly Returns (r_t)</div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>t</th>
+                    <th>Date</th>
+                    <th>Price P(t)</th>
+                    <th>Return r(t)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for i in range(a.count_prices) %}
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ a.dates[i] }}</td>
+                      <td>{{ "%.4f"|format(a.prices[i]) }}</td>
+                      <td>
+                        {% if i == 0 %}
+                          <span style="color:#64748b;">—</span>
+                        {% else %}
+                          {{ "%.6f"|format(a.returns[i-1]) }}
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="hint">
+        <strong>How to use:</strong> Upload two CSV files, each containing historical adjusted close prices for one FTSE KLCI Top 30 stock.
+        The app will automatically compute individual stock statistics and combine them into a 50%–50% portfolio.
+        All calculations follow standard finance formulas (monthly returns, sample variance, Pearson correlation).
+      </div>
+    </div>
+  </body>
+</html>
